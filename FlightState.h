@@ -1,31 +1,33 @@
 /*
     RUKET Flight Controller
     File: FlightState.h
-    Version: 1.0.0
+    Version: 1.1.0
 */
 
-#ifndef FLIGHT_STATE_H
-#define FLIGHT_STATE_H
+#ifndef FLIGHTSTATE_H
+#define FLIGHTSTATE_H
 
 #include <Arduino.h>
 
 struct FlightState
 {
     //==================================================
-    // Receiver Commands (From Flutter / LoRa / etc.)
+    // Receiver (Flutter / LoRa / ESP-NOW)
     //==================================================
 
-    float throttle = 0.0f;      // 0.0 - 1.0
-    float rollCmd = 0.0f;       // -1.0 to 1.0
-    float pitchCmd = 0.0f;      // -1.0 to 1.0
-    float yawCmd = 0.0f;        // -1.0 to 1.0
+    float throttle = 0.0f;          // 0.0 -> 1.0
+    float rollCmd = 0.0f;           // -1.0 -> 1.0
+    float pitchCmd = 0.0f;          // -1.0 -> 1.0
+    float yawCmd = 0.0f;            // -1.0 -> 1.0
 
     bool armed = false;
     bool altitudeHold = false;
 
     //==================================================
-    // MPU6050 Raw Data
+    // MPU6050 Raw Values
     //==================================================
+
+    bool imuConnected = false;
 
     float accelX = 0.0f;
     float accelY = 0.0f;
@@ -47,11 +49,11 @@ struct FlightState
     // BMP280
     //==================================================
 
+    bool bmpConnected = false;
+
     float temperature = 0.0f;
     float pressure = 0.0f;
     float altitude = 0.0f;
-
-    bool bmpConnected = false;
 
     //==================================================
     // GPS
@@ -60,25 +62,17 @@ struct FlightState
     bool gpsConnected = false;
     bool gpsFix = false;
 
-    float latitude = 0.0f;
-    float longitude = 0.0f;
+    double latitude = 0.0;
+    double longitude = 0.0;
 
     float gpsAltitude = 0.0f;
     float groundSpeed = 0.0f;
+    float course = 0.0f;
 
     uint8_t satellites = 0;
 
     //==================================================
-    // Motor Outputs
-    //==================================================
-
-    int motorFL = 1000;
-    int motorFR = 1000;
-    int motorRR = 1000;
-    int motorRL = 1000;
-
-    //==================================================
-    // PID Outputs
+    // PID Corrections
     //==================================================
 
     float rollPID = 0.0f;
@@ -86,11 +80,30 @@ struct FlightState
     float yawPID = 0.0f;
 
     //==================================================
+    // Battery (Future)
+    //==================================================
+
+    float batteryVoltage = 0.0f;
+    float batteryPercentage = 0.0f;
+
+    bool batteryLow = false;
+
+    //==================================================
     // Communication
     //==================================================
 
     bool receiverConnected = false;
+
     uint32_t lastPacketTime = 0;
+
+    //==================================================
+    // Loop Timing
+    //==================================================
+
+    uint32_t currentTime = 0;
+    uint32_t previousLoopTime = 0;
+
+    float deltaTime = 0.0f;
 
     //==================================================
     // System
