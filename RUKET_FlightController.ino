@@ -1,37 +1,62 @@
-#include "FlightState.h"
-#include "MPU6050.h"
+#include <Wire.h>
+#include <Adafruit_BMP280.h>
+
+Adafruit_BMP280 bmp;
 
 void setup()
 {
     Serial.begin(115200);
 
+    while (!Serial)
+        ;
+
+    Wire.begin(21, 22);
+
     Serial.println();
-    Serial.println("RUKET IMU TEST");
+    Serial.println("==================================");
+    Serial.println("BMP280 Test");
+    Serial.println("==================================");
 
-    if(initMPU6050())
+    if (!bmp.begin(0x76))
     {
-        Serial.println("MPU6050 Ready");
+        Serial.println("BMP280 NOT FOUND!");
 
-        calibrateGyroscope();
+        while (true)
+            delay(1000);
     }
-    else
-    {
-        Serial.println("MPU6050 Failed");
-    }
+
+    Serial.println("BMP280 Connected!");
+
+    bmp.setSampling(
+        Adafruit_BMP280::MODE_NORMAL,
+        Adafruit_BMP280::SAMPLING_X2,
+        Adafruit_BMP280::SAMPLING_X16,
+        Adafruit_BMP280::FILTER_X16,
+        Adafruit_BMP280::STANDBY_MS_500);
+
+    Serial.println("Sampling Configured");
+    Serial.println();
 }
 
 void loop()
 {
-    updateMPU6050();
+    float temperature = bmp.readTemperature();
+    float pressure = bmp.readPressure();
+    float altitude = bmp.readAltitude(1013.25);
 
-    Serial.print("Accel X : ");
-    Serial.print(flightState.accelX,3);
+    Serial.print("Temperature : ");
+    Serial.print(temperature);
+    Serial.println(" C");
 
-    Serial.print("   Y : ");
-    Serial.print(flightState.accelY,3);
+    Serial.print("Pressure    : ");
+    Serial.print(pressure);
+    Serial.println(" Pa");
 
-    Serial.print("   Z : ");
-    Serial.println(flightState.accelZ,3);
+    Serial.print("Altitude    : ");
+    Serial.print(altitude);
+    Serial.println(" m");
 
-    delay(200);
+    Serial.println("----------------------------------");
+
+    delay(1000);
 }
