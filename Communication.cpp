@@ -5,6 +5,7 @@
 
 #include "CommunicationConfig.h"
 #include "CommunicationProtocol.h"
+#include <ArduinoJson.h>
 #include "FlightState.h"
 
 /*
@@ -22,7 +23,7 @@ static bool connected = false;
                     WebSocket Events
 ============================================================
 */
-
+static void processJsonCommand(const JsonDocument& doc);
 static void onWebSocketEvent(
     uint8_t client,
     WStype_t type,
@@ -47,9 +48,24 @@ static void onWebSocketEvent(
 
         case WStype_TEXT:
         {
-            if (parsePacket((const char*)payload))
+            const char* message = (const char*)payload;
+
+            if (length > 0 && message[0] == '{')
             {
-                flightState.lastPacketTime = millis();
+                JsonDocument doc;
+
+                if (deserializeJson(doc, message) == DeserializationError::Ok)
+                {
+                    processJsonCommand(doc);
+                    flightState.lastPacketTime = millis();
+                }
+            }
+            else
+            {
+                if (parsePacket(message))
+                {
+                    flightState.lastPacketTime = millis();
+                }
             }
 
             break;
@@ -101,4 +117,43 @@ void updateCommunication()
 bool transmitterConnected()
 {
     return connected;
+}
+
+static void processJsonCommand(const JsonDocument& doc)
+{
+    if (!doc["command"].is<const char*>())
+    {
+        return;
+    }
+
+    const char* command = doc["command"];
+
+    if (strcmp(command, "arm") == 0)
+    {
+        flightState.armed = true;
+    }
+    else if (strcmp(command, "disarm") == 0)
+    {
+        flightState.armed = false;
+    }
+    else if (strcmp(command, "esc_calibration_start") == 0)
+    {
+        // TODO
+    }
+    else if (strcmp(command, "esc_calibration_continue") == 0)
+    {
+        // TODO
+    }
+    else if (strcmp(command, "esc_calibration_finish") == 0)
+    {
+        // TODO
+    }
+    else if (strcmp(command, "motor_test") == 0)
+    {
+        // TODO
+    }
+    else if (strcmp(command, "save_pid") == 0)
+    {
+        // TODO
+    }
 }
