@@ -8,7 +8,7 @@
 
 #include <ESP32Servo.h>
 
-#include "../Config.h"
+#include "Config.h"
 
 Servo motorFL;
 Servo motorFR;

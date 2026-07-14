@@ -4,8 +4,9 @@
 
 #include "MixerConfig.h"
 #include "FlightState.h"
-#include "ESC.h"
-
+#include "Motors.h"
+#include "MotorTest.h"
+#include "ESCCalibration.h"
 /*
 ============================================================
                 Private Function Prototypes
@@ -42,11 +43,25 @@ static float mapFloat(
 
 void updateMixer()
 {
+
+    if (escCalibrationRunning())
+    {
+        return;
+    }
+
+    if (motorTestEnabled())
+    {
+        return;
+    }
     /*
     ============================================================
                         Safety
     ============================================================
     */
+    if (motorTestEnabled())
+    {
+        return;
+    }
 
     if (!flightState.armed)
     {

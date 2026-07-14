@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RUKET Ground Station</title>
+
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+    <!-- ========================================================= -->
+    <!-- Top Bar -->
+    <!-- ========================================================= -->
+
+    <header class="topbar">
+
+        <div class="topbar-left">
+            <h1>RUKET</h1>
+            <span class="firmware">Firmware v1.0</span>
+        </div>
+
+        <div class="topbar-right">
+
+            <div class="status">
+                <span class="status-dot disconnected" id="connectionDot"></span>
+                <span id="connectionText">Disconnected</span>
+            </div>
+
+        </div>
+
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- Main Layout -->
+    <!-- ========================================================= -->
+
+    <div class="layout">
+
+        <!-- Sidebar -->
+
+        <aside class="sidebar">
+
+            <button class="nav-button active" onclick="showPage('dashboard')">
+                Dashboard
+            </button>
+
+            <button class="nav-button" onclick="showPage('sensors')">
+                Sensors
+            </button>
+
+            <button class="nav-button" onclick="showPage('motors')">
+                Motors
+            </button>
+
+            <button class="nav-button" onclick="showPage('pid')">
+                PID
+            </button>
+
+            <button class="nav-button" onclick="showPage('esc')">
+                ESC Calibration
+            </button>
+
+            <button class="nav-button" onclick="showPage('settings')">
+                Settings
+            </button>
+
+        </aside>
+
+        <!-- Main Content -->
+
+        <main class="content">
+
+            <!-- ================================================= -->
+            <!-- Dashboard -->
+            <!-- ================================================= -->
+
+            <section id="dashboard" class="page">
+
+                <h2>Dashboard</h2>
+
+                <div class="card-grid">
+
+                    <div class="card">
+
+                        <h3>Connection</h3>
+
+                        <div class="indicator">
+                            <span class="green"></span> ESP32
+                        </div>
+
+                        <div class="indicator">
+                            <span class="green"></span> Receiver
+                        </div>
+
+                        <div class="indicator">
+                            <span class="red"></span> Armed
+                        </div>
+
+                        <div class="indicator">
+                            <span class="green"></span> IMU
+                        </div>
+
+                        <div class="indicator">
+                            <span class="green"></span> BMP280
+                        </div>
+
+                        <div class="indicator">
+                            <span class="gray"></span> GPS
+                        </div>
+
+                    </div>
+
+                    <div class="card horizon-card">
+
+                        <h3>Artificial Horizon</h3>
+
+                        <div id="horizon">
+
+                            <div id="sky"></div>
+
+                            <div id="ground"></div>
+
+                            <div id="horizon-line"></div>
+
+                            <div id="drone">✈</div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="card">
+                        <h3>Altitude</h3>
+                        <p id="altitude">0.00 m</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>Temperature</h3>
+                        <p id="temperature">0.0 °C</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>Pressure</h3>
+                        <p id="pressure">0 Pa</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>Battery</h3>
+                        <p id="batteryVoltage">0.0 V</p>
+                        <p id="batteryPercent">0 %</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ================================================= -->
+            <!-- Sensors -->
+            <!-- ================================================= -->
+
+            <section id="sensors" class="page hidden">
+
+                <h2>Sensors</h2>
+
+                <div class="card-grid">
+
+                    <div class="card">
+
+                        <h3>IMU</h3>
+
+                        <p>Roll : <span id="roll">0.0</span>°</p>
+                        <p>Pitch : <span id="pitch">0.0</span>°</p>
+                        <p>Yaw : <span id="yaw">0.0</span>°</p>
+
+                    </div>
+
+                    <div class="card">
+
+                        <h3>BMP280</h3>
+
+                        <p>Altitude : <span id="sensorAltitude">0.0</span> m</p>
+                        <p>Temperature : <span id="sensorTemperature">0.0</span> °C</p>
+                        <p>Pressure : <span id="sensorPressure">0</span> Pa</p>
+
+                    </div>
+
+                    <div class="card">
+
+                        <h3>GPS</h3>
+
+                        <p>Connected : <span id="gpsConnected">No</span></p>
+                        <p>Satellites : <span id="gpsSatellites">0</span></p>
+                        <p>Latitude : <span id="latitude">0</span></p>
+                        <p>Longitude : <span id="longitude">0</span></p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ================================================= -->
+            <!-- Motors -->
+            <!-- ================================================= -->
+
+            <section id="motors" class="page hidden">
+
+                <h2>Motors</h2>
+
+                <button id="armButton">ARM</button>
+                <button id="disarmButton">DISARM</button>
+
+                <hr>
+
+                <label>
+
+                    <input type="checkbox" id="motorTestEnable">
+
+                    Enable Motor Test Mode
+
+                </label>
+
+                <div class="motor">
+
+                    <label>Front Left</label>
+
+                    <input type="range" min="1000" max="2000" value="1000">
+
+                </div>
+
+                <div class="motor">
+
+                    <label>Front Right</label>
+
+                    <input type="range" min="1000" max="2000" value="1000">
+
+                </div>
+
+                <div class="motor">
+
+                    <label>Rear Right</label>
+
+                    <input type="range" min="1000" max="2000" value="1000">
+
+                </div>
+
+                <div class="motor">
+
+                    <label>Rear Left</label>
+
+                    <input type="range" min="1000" max="2000" value="1000">
+
+                </div>
+
+            </section>
+
+            <!-- ================================================= -->
+            <!-- PID -->
+            <!-- ================================================= -->
+
+            <section id="pid" class="page hidden">
+
+                <h2>PID</h2>
+
+                <div class="card-grid">
+
+                    <div class="card">
+
+                        <h3>Roll</h3>
+
+                        <input type="number" placeholder="P">
+                        <input type="number" placeholder="I">
+                        <input type="number" placeholder="D">
+
+                    </div>
+
+                    <div class="card">
+
+                        <h3>Pitch</h3>
+
+                        <input type="number" placeholder="P">
+                        <input type="number" placeholder="I">
+                        <input type="number" placeholder="D">
+
+                    </div>
+
+                    <div class="card">
+
+                        <h3>Yaw</h3>
+
+                        <input type="number" placeholder="P">
+                        <input type="number" placeholder="I">
+                        <input type="number" placeholder="D">
+
+                    </div>
+
+                </div>
+
+                <br>
+
+                <button onclick="applyPID()">
+    Apply
+</button>
+
+<button onclick="savePID()">
+    Save
+</button>
+
+            </section>
+
+            <!-- ================================================= -->
+            <!-- ESC -->
+            <!-- ================================================= -->
+
+            <section id="esc" class="page hidden">
+
+    <h2>ESC Calibration</h2>
+
+    <div class="card">
+
+        <h3>ESC Calibration Wizard</h3>
+
+        <p id="escMessage">
+            Calibration not started.
+        </p>
+
+        <br>
+
+        <button
+            id="startCalibrationButton"
+            onclick="startCalibration()">
+
+            Start Calibration
+
+        </button>
+
+        <button
+            id="continueCalibrationButton"
+            onclick="continueCalibration()">
+
+            Continue
+
+        </button>
+
+        <button
+            id="finishCalibrationButton"
+            onclick="finishCalibration()">
+
+            Finish
+
+        </button>
+
+    </div>
+
+</section>
+
+            <!-- ================================================= -->
+            <!-- Settings -->
+            <!-- ================================================= -->
+
+            <section id="settings" class="page hidden">
+
+                <h2>Settings</h2>
+
+                <div class="card">
+
+                    <p>Drone Name</p>
+
+                    <p>Telemetry Rate</p>
+
+                    <p>Firmware Version</p>
+
+                    <button>Reboot ESP32</button>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="/script.js"></script>
+
+</body>
+
+</html>

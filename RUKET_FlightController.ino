@@ -1,62 +1,117 @@
-#include <Wire.h>
-#include <Adafruit_BMP280.h>
+/*
+============================================================
+                    RUKET Flight Controller
+============================================================
 
-Adafruit_BMP280 bmp;
+Main Entry Point
+
+This file should remain as small as possible.
+
+Responsibilities:
+- Initialize all modules
+- Execute the main update loop
+
+No flight logic should ever be placed here.
+
+============================================================
+*/
+
+#include "Config.h"
+
+#include "Communication.h"
+#include "WebGUI.h"
+#include "Telemetry.h"
+
+#include "MPU6050.h"
+#include "BMP280.h"
+
+#include "Motors.h"
+#include "ESCCalibration.h"
+#include "Mixer.h"
+#include "PID.h"
+#include "Failsafe.h"
+#include "MotorTest.h"
+#include "FlightState.h"
 
 void setup()
 {
     Serial.begin(115200);
 
-    while (!Serial)
-        ;
-
-    Wire.begin(21, 22);
+    delay(1000);
 
     Serial.println();
-    Serial.println("==================================");
-    Serial.println("BMP280 Test");
-    Serial.println("==================================");
+    Serial.println("========================================");
+    Serial.println("      RUKET Flight Controller");
+    Serial.println("========================================");
 
-    if (!bmp.begin(0x76))
-    {
-        Serial.println("BMP280 NOT FOUND!");
+    flightState.initialized = false;
 
-        while (true)
-            delay(1000);
-    }
+    /*
+    ============================================================
+                        Communication
+    ============================================================
+    */
 
-    Serial.println("BMP280 Connected!");
+    initCommunication();
+    initWebGUI();
 
-    bmp.setSampling(
-        Adafruit_BMP280::MODE_NORMAL,
-        Adafruit_BMP280::SAMPLING_X2,
-        Adafruit_BMP280::SAMPLING_X16,
-        Adafruit_BMP280::FILTER_X16,
-        Adafruit_BMP280::STANDBY_MS_500);
+    /*
+    ============================================================
+                            Sensors
+    ============================================================
+    */
 
-    Serial.println("Sampling Configured");
-    Serial.println();
+    initMPU6050();
+    initBMP280();
+
+    /*
+    ============================================================
+                        Flight Control
+    ============================================================
+    */
+
+    initMotors();
+    initMotorTest();
+    initPID();
+    initFailsafe();
+    initTelemetry();
+
+    /*
+    ============================================================
+                            System
+    ============================================================
+    */
+
+    flightState.initialized = true;
+
+    Serial.println("System Initialization Complete.");
 }
 
 void loop()
 {
-    float temperature = bmp.readTemperature();
-    float pressure = bmp.readPressure();
-    float altitude = bmp.readAltitude(1013.25);
+    const uint32_t now = micros();
 
-    Serial.print("Temperature : ");
-    Serial.print(temperature);
-    Serial.println(" C");
+    flightState.deltaTime =
+        (now - flightState.previousLoopTime) / 1000000.0f;
 
-    Serial.print("Pressure    : ");
-    Serial.print(pressure);
-    Serial.println(" Pa");
+    flightState.previousLoopTime = now;
+    flightState.currentTime = millis();
 
-    Serial.print("Altitude    : ");
-    Serial.print(altitude);
-    Serial.println(" m");
+    updateCommunication();
+    updateWebGUI();
 
-    Serial.println("----------------------------------");
+    updateMPU6050();
+    updateBMP280();
 
-    delay(1000);
+    updateFailsafe();
+
+    updateMotorTest();
+
+    updatePID();
+
+    updateMixer();
+
+    updateMotors();      // ALWAYS LAST
+
+    updateTelemetry();
 }

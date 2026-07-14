@@ -1,7 +1,7 @@
 #ifndef MIXER_CONFIG_H
 #define MIXER_CONFIG_H
 
-#include "ESCConfig.h"
+#include "Config.h"
 
 /*
 ============================================================

@@ -4,7 +4,7 @@
 
 #include "TelemetryConfig.h"
 #include "FlightState.h"
-
+#include "ESCCalibration.h"
 /*
 ============================================================
                     Private Variables
@@ -160,14 +160,27 @@ static void buildTelemetryPacket()
 
 #if SEND_BATTERY
 
-    telemetryPacket += ",\"voltage\":";
-    telemetryPacket += String(flightState.batteryVoltage, 2);
+telemetryPacket += ",\"batteryVoltage\":";
+telemetryPacket += String(flightState.batteryVoltage, 2);
 
-    telemetryPacket += ",\"battery\":";
-    telemetryPacket += String(flightState.batteryPercentage, 0);
+telemetryPacket += ",\"batteryPercent\":";
+telemetryPacket += String(flightState.batteryPercentage, 0);
+
+
 
 #endif
+/*
+============================================================
+                    ESC Calibration
+============================================================
+*/
 
+telemetryPacket += ",\"escState\":";
+telemetryPacket += String((int)getCalibrationState());
+
+telemetryPacket += ",\"escMessage\":\"";
+telemetryPacket += getCalibrationMessage();
+telemetryPacket += "\"";
     /*
     ============================================================
                             End Packet

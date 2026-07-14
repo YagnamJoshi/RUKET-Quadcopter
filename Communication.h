@@ -27,4 +27,4 @@ bool initCommunication();
 
 void updateCommunication();
 
-bool transmitterConnected();
+bool receiverConnected();

@@ -63,10 +63,10 @@
 // =====================================================
 
 // Clockwise from Front Left
-#define MOTOR_FRONT_LEFT    33
-#define MOTOR_FRONT_RIGHT   32
-#define MOTOR_REAR_RIGHT    25
-#define MOTOR_REAR_LEFT     26
+#define MOTOR_FRONT_LEFT    32
+#define MOTOR_FRONT_RIGHT   33
+#define MOTOR_REAR_RIGHT    26
+#define MOTOR_REAR_LEFT     25
 
 // PWM
 #define ESC_FREQUENCY       50

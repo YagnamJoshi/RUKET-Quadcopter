@@ -7,6 +7,11 @@
 #include "CommunicationProtocol.h"
 #include <ArduinoJson.h>
 #include "FlightState.h"
+#include "ESCCalibration.h"
+#include "Motors.h"
+#include "PIDConfig.h"
+#include "Telemetry.h"
+#include "MotorTest.h"
 
 /*
 ============================================================
@@ -35,14 +40,13 @@ static void onWebSocketEvent(
         case WStype_CONNECTED:
         {
             connected = true;
-            flightState.transmitterConnected = true;
             break;
         }
 
         case WStype_DISCONNECTED:
         {
             connected = false;
-            flightState.transmitterConnected = false;
+            flightState.receiverConnected = false;
             break;
         }
 
@@ -57,6 +61,7 @@ static void onWebSocketEvent(
                 if (deserializeJson(doc, message) == DeserializationError::Ok)
                 {
                     processJsonCommand(doc);
+                    flightState.receiverConnected = true;
                     flightState.lastPacketTime = millis();
                 }
             }
@@ -64,6 +69,7 @@ static void onWebSocketEvent(
             {
                 if (parsePacket(message))
                 {
+                    flightState.receiverConnected = true;
                     flightState.lastPacketTime = millis();
                 }
             }
@@ -95,26 +101,42 @@ bool initCommunication()
     webSocket.onEvent(onWebSocketEvent);
 
     connected = false;
-    flightState.transmitterConnected = false;
+    flightState.receiverConnected = false;
 
     return true;
 }
-
 void updateCommunication()
 {
     webSocket.loop();
 
+    /*
+    ============================================================
+                    Always Broadcast Telemetry
+    ============================================================
+    */
+
     if (connected)
+    {
+        String packet = getTelemetryPacket();
+        webSocket.broadcastTXT(packet);
+    }
+
+    /*
+    ============================================================
+                    Receiver Timeout
+    ============================================================
+    */
+
+    if (flightState.receiverConnected)
     {
         if (millis() - flightState.lastPacketTime > PACKET_TIMEOUT_MS)
         {
-            connected = false;
-            flightState.transmitterConnected = false;
+            flightState.receiverConnected = false;
         }
     }
 }
 
-bool transmitterConnected()
+bool receiverConnected()
 {
     return connected;
 }
@@ -128,32 +150,111 @@ static void processJsonCommand(const JsonDocument& doc)
 
     const char* command = doc["command"];
 
+    /*
+    ============================================================
+                        ARM / DISARM
+    ============================================================
+    */
+
     if (strcmp(command, "arm") == 0)
     {
         flightState.armed = true;
+        return;
     }
-    else if (strcmp(command, "disarm") == 0)
+
+    if (strcmp(command, "disarm") == 0)
     {
         flightState.armed = false;
+        return;
     }
-    else if (strcmp(command, "esc_calibration_start") == 0)
+
+    /*
+    ============================================================
+                    ESC Calibration
+    ============================================================
+    */
+
+    if (strcmp(command, "esc_calibration_start") == 0)
     {
-        // TODO
+        startESCCalibration();
+        return;
     }
-    else if (strcmp(command, "esc_calibration_continue") == 0)
+
+    if (strcmp(command, "esc_calibration_continue") == 0)
     {
-        // TODO
+        continueESCCalibration();
+        return;
     }
-    else if (strcmp(command, "esc_calibration_finish") == 0)
+
+    if (strcmp(command, "esc_calibration_finish") == 0)
     {
-        // TODO
+        finishESCCalibration();
+        return;
     }
-    else if (strcmp(command, "motor_test") == 0)
+
+    /*
+    ============================================================
+                        Motor Test
+    ============================================================
+    */
+
+    if (strcmp(command, "motor_test") == 0)
     {
-        // TODO
+        if (!doc["motor"].is<int>() ||
+            !doc["value"].is<int>())
+        {
+            return;
+        }
+
+        int motor = doc["motor"];
+        int value = doc["value"];
+
+        if (motor < FRONT_LEFT || motor > REAR_LEFT)
+        {
+            return;
+        }
+
+        setTestMotor(
+    static_cast<MotorID>(motor),
+    value
+);
+
+        return;
     }
-    else if (strcmp(command, "save_pid") == 0)
+
+    /*
+    ============================================================
+                        Save PID
+    ============================================================
+    */
+
+    if (strcmp(command, "save_pid") == 0)
     {
-        // TODO
+        /*
+            Placeholder.
+
+            Later this will write the received PID values
+            into the PID module and store them in
+            ESP32 Preferences so they persist after reboot.
+        */
+
+        return;
     }
+    /*
+============================================================
+                Enable Motor Test
+============================================================
+*/
+
+if (strcmp(command, "motor_test_enable") == 0)
+{
+    if (!doc["enabled"].is<bool>())
+    {
+        return;
+    }
+
+    enableMotorTest(doc["enabled"]);
+
+    return;
+}
 }

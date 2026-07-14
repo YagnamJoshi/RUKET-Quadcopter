@@ -7,7 +7,7 @@
 #include "ESCCalibration.h"
 
 #include "Motors.h"
-#include "../Config.h"
+#include "Config.h"
 
 static ESCCalibrationState state = ESC_CAL_IDLE;
 
@@ -44,12 +44,14 @@ void continueESCCalibration()
 
 void finishESCCalibration()
 {
-    if (state != ESC_CAL_MIN_THROTTLE)
+    if (state != ESC_CAL_WAIT_FOR_FINISH)
         return;
-
+    stopMotors();
     disarmMotors();
+    
 
     state = ESC_CAL_COMPLETE;
+    
 }
 
 void cancelESCCalibration()
@@ -80,8 +82,6 @@ const char* getCalibrationMessage()
         case ESC_CAL_WAIT_FOR_BATTERY:
             return "Disconnect the battery if connected. Click 'Start Calibration', then connect the battery. Wait for the calibration beeps and press 'Continue'.";
 
-        case ESC_CAL_MIN_THROTTLE:
-            return "Minimum throttle is being sent. Wait for the confirmation tones, then press 'Finish'.";
 
         case ESC_CAL_COMPLETE:
             return "ESC calibration completed successfully.";
