@@ -114,4 +114,26 @@ void loop()
     updateMotors();      // ALWAYS LAST
 
     updateTelemetry();
+// Serial.print("Armed: ");
+// Serial.print(flightState.armed);
+
+// Serial.print("  Throttle: ");
+// Serial.println(flightState.throttle);
+//     Serial.print("Throttle: ");
+// Serial.print(flightState.throttle);
+
+// Serial.print(" Roll: ");
+// Serial.print(flightState.rollCmd);
+
+// Serial.print(" Pitch: ");
+// Serial.print(flightState.pitchCmd);
+
+// Serial.print(" Yaw: ");
+// Serial.print(flightState.yawCmd);
+
+// Serial.print(" Armed: ");
+// Serial.print(flightState.armed);
+
+// Serial.print(" AltHold: ");
+// Serial.println(flightState.altitudeHold);
 }

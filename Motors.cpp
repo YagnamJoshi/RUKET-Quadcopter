@@ -10,6 +10,8 @@
 
 #include "Config.h"
 
+#include "FlightState.h"
+
 Servo motorFL;
 Servo motorFR;
 Servo motorRR;
@@ -19,7 +21,7 @@ Servo motorRL;
 // Internal State
 //==================================================
 
-static bool armed = false;
+
 
 static int motorOutput[4] =
 {
@@ -115,28 +117,26 @@ void initMotors()
 
 void armMotors()
 {
-    armed = true;
+    flightState.armed = true;
 
-    // Set internal outputs to idle
     motorOutput[FRONT_LEFT]  = ESC_IDLE;
     motorOutput[FRONT_RIGHT] = ESC_IDLE;
     motorOutput[REAR_RIGHT]  = ESC_IDLE;
     motorOutput[REAR_LEFT]   = ESC_IDLE;
 
-    // Immediately command all ESCs to idle speed
     writeAllMotors(ESC_IDLE);
 }
 
 void disarmMotors()
 {
-    armed = false;
+    flightState.armed = false;
 
     stopMotors();
 }
 
 bool motorsArmed()
 {
-    return armed;
+    return flightState.armed;
 }
 
 void stopMotors()
@@ -163,7 +163,8 @@ void setMotorOutputs(
 
 void updateMotors()
 {
-    if (!armed)
+
+    if (!flightState.armed)
     {
         stopMotors();
         return;
